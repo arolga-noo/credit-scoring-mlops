@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: credit-scoring-config
+data:
+  MODEL_PATH: "models/nn_model.onnx"
+  LOG_LEVEL: "INFO"
