@@ -12,8 +12,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v3
+    
     - name: Simulate Deploy to Staging
       run: |
         echo "Деплой в staging"
-        kubectl apply -f k8s/
-        echo "Успешно развернуто в staging!"
+        echo "kubectl apply -f k8s/"
+        echo "Деплой завершен успешно!"

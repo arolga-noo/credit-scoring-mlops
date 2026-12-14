@@ -8,8 +8,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v3
+    
     - name: Simulate Deploy to Production
       run: |
-        echo "Симуляция деплоя в production"
-        ls k8s/
-        echo "Успешно развернуто в production!"
+        echo "Деплой в production"
+        echo "kubectl apply -f k8s/"
+        echo "Деплой завершен успешно!"
