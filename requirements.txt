@@ -6,3 +6,4 @@ onnxruntime
 fastapi
 uvicorn
 pydantic
+httpx2
