@@ -1,0 +1,15 @@
+name: Deploy to Production
+
+on:
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v3
+    - name: Simulate Deploy to Production
+      run: |
+        echo "Деплой в production"
+        kubectl apply -f k8s/
+        echo "Успешно развернуто в production!"

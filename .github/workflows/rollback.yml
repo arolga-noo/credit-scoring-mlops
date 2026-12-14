@@ -1,0 +1,14 @@
+name: Rollback
+
+on:
+  workflow_dispatch:
+
+jobs:
+  rollback:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Rollback Deployment
+      run: |
+        echo "Откат к предыдущей версии"
+        kubectl rollout undo deployment/credit-scoring-api
+        echo "Откат завершен!"
