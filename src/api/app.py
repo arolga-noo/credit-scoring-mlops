@@ -1,10 +1,13 @@
 import onnxruntime as ort
 import numpy as np
+from prometheus_fastapi_instrumentator import Instrumentator
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 import os
 
 app = FastAPI(title="Credit Scoring ONNX API")
+
+Instrumentator().instrument(app).expose(app)
 
 MODEL_PATH = "models/nn_model.onnx"
 if not os.path.exists(MODEL_PATH):
