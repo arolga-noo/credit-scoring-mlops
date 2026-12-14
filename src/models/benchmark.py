@@ -4,6 +4,7 @@ import torch
 import onnxruntime as ort
 import torch.nn as nn
 
+
 class SimpleNN(nn.Module):
     def __init__(self, input_size):
         super(SimpleNN, self).__init__()
@@ -18,6 +19,7 @@ class SimpleNN(nn.Module):
         x = self.relu(self.fc2(x))
         x = self.sigmoid(self.fc3(x))
         return x
+
 
 input_size = 59
 model = SimpleNN(input_size)

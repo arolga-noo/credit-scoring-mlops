@@ -18,23 +18,46 @@ X_test = test_df.drop("default", axis=1)
 y_test = test_df["default"].values
 
 # Предобработка
-numeric_features = ['LIMIT_BAL', 'AGE', 'BILL_AMT1', 'BILL_AMT2', 'PAY_AMT1', 'PAY_AMT2', 'AVG_PAY_AMT', 'PAY_TO_BILL_RATIO']
-categorical_features = ['SEX', 'EDUCATION', 'MARRIAGE', 'PAY_0', 'PAY_2', 'PAY_3', 'AGE_BIN']
+numeric_features = [
+    "LIMIT_BAL",
+    "AGE",
+    "BILL_AMT1",
+    "BILL_AMT2",
+    "PAY_AMT1",
+    "PAY_AMT2",
+    "AVG_PAY_AMT",
+    "PAY_TO_BILL_RATIO",
+]
+categorical_features = [
+    "SEX",
+    "EDUCATION",
+    "MARRIAGE",
+    "PAY_0",
+    "PAY_2",
+    "PAY_3",
+    "AGE_BIN",
+]
 
 preprocessor = ColumnTransformer(
     transformers=[
-        ('num', StandardScaler(), numeric_features),
-        ('cat', OneHotEncoder(handle_unknown='ignore'), categorical_features)
-    ])
+        ("num", StandardScaler(), numeric_features),
+        ("cat", OneHotEncoder(handle_unknown="ignore"), categorical_features),
+    ]
+)
 
 X_train_prep = preprocessor.fit_transform(X_train)
 X_test_prep = preprocessor.transform(X_test)
 
 # Конвертация в тензоры
-X_train_tensor = torch.FloatTensor(X_train_prep.toarray() if hasattr(X_train_prep, 'toarray') else X_train_prep)
+X_train_tensor = torch.FloatTensor(
+    X_train_prep.toarray() if hasattr(X_train_prep, "toarray") else X_train_prep
+)
 y_train_tensor = torch.FloatTensor(y_train).unsqueeze(1)
-X_test_tensor = torch.FloatTensor(X_test_prep.toarray() if hasattr(X_test_prep, 'toarray') else X_test_prep)
+X_test_tensor = torch.FloatTensor(
+    X_test_prep.toarray() if hasattr(X_test_prep, "toarray") else X_test_prep
+)
 y_test_tensor = torch.FloatTensor(y_test).unsqueeze(1)
+
 
 # Архитектура NN
 class SimpleNN(nn.Module):
@@ -51,6 +74,7 @@ class SimpleNN(nn.Module):
         x = self.relu(self.fc2(x))
         x = self.sigmoid(self.fc3(x))
         return x
+
 
 model = SimpleNN(X_train_tensor.shape[1])
 
@@ -75,8 +99,13 @@ torch.save(model.state_dict(), "models/nn_model.pth")
 # Экспорт в ONNX
 dummy_input = torch.randn(1, X_train_tensor.shape[1])
 onnx_path = "models/nn_model.onnx"
-torch.onnx.export(model, dummy_input, onnx_path, 
-                  input_names=['input'], output_names=['output'],
-                  dynamic_axes={'input': {0: 'batch_size'}, 'output': {0: 'batch_size'}})
+torch.onnx.export(
+    model,
+    dummy_input,
+    onnx_path,
+    input_names=["input"],
+    output_names=["output"],
+    dynamic_axes={"input": {0: "batch_size"}, "output": {0: "batch_size"}},
+)
 
 print(f"Модели сохранены в models/")

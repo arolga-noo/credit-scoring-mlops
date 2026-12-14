@@ -13,8 +13,10 @@ if not os.path.exists(MODEL_PATH):
 session = ort.InferenceSession(MODEL_PATH)
 input_name = session.get_inputs()[0].name
 
+
 class ClientData(BaseModel):
     features: list[float]
+
 
 @app.post("/predict")
 def predict(data: ClientData):
@@ -24,13 +26,11 @@ def predict(data: ClientData):
         result = session.run(None, {input_name: input_array})
         probability = float(result[0][0][0])
         prediction = int(probability >= 0.5)
-        
-        return {
-            "default_prediction": prediction,
-            "default_probability": probability
-        }
+
+        return {"default_prediction": prediction, "default_probability": probability}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
 
 @app.get("/")
 def read_root():

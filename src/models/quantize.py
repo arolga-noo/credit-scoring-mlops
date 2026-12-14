@@ -13,7 +13,7 @@ quantize_dynamic(
     model_output=output_model,
     weight_type=QuantType.QInt8,
     per_channel=True,
-    reduce_range=True
+    reduce_range=True,
 )
 
 size_orig = os.path.getsize(input_model) / 1024
