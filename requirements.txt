@@ -9,3 +9,5 @@ uvicorn
 pydantic
 httpx2
 prometheus-fastapi-instrumentator
+pandera
+onnxscript
