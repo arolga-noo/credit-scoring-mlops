@@ -1,7 +1,19 @@
+terraform {
+  required_providers {
+    yandex = {
+      source = "yandex-cloud/yandex"
+    }
+  }
+}
+
 variable "env" {}
 
-# Создаем группу алертов (в реальном облаке тут были бы настройки Prometheus/Grafana)
-resource "yandex_monitoring_alarm" "cpu_usage" {
-  name        = "cpu-usage-alert-${var.env}"
-  description = "Alert if CPU usage is too high"
+resource "yandex_monitoring_dashboard" "credit_scoring" {
+  name        = "credit-scoring-dashboard-${var.env}"
+  description = "Dashboard for credit scoring service (${var.env})"
+  title       = "Credit Scoring (${var.env})"
+}
+
+output "dashboard_id" {
+  value = yandex_monitoring_dashboard.credit_scoring.id
 }
