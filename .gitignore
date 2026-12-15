@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Secrets / local config
+.env
+*.tfvars
+!*.tfvars.example
+backend.hcl
+
+# Data (крупные CSV; версионируются через DVC)
+data/processed/*.csv
+data/raw/*.csv
+
+# IDE
+.idea/
+.vscode/
