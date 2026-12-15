@@ -7,11 +7,17 @@ from sklearn.preprocessing import StandardScaler, OneHotEncoder
 from sklearn.compose import ColumnTransformer
 import os
 from src.models.architecture import SimpleNN
+from src.data.validation import validate_data
+from src.features.build_features import build_features
 
 # Загрузка данных
-print("Загрузка данных...")
+print("Загрузка данных")
 train_df = pd.read_csv("data/processed/train.csv")
 test_df = pd.read_csv("data/processed/test.csv")
+validate_data(train_df)
+validate_data(test_df)
+train_df = build_features(train_df)
+test_df = build_features(test_df)
 
 X_train = train_df.drop("default", axis=1)
 y_train = train_df["default"].values
