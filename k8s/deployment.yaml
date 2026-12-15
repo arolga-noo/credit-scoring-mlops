@@ -19,11 +19,21 @@ spec:
       labels:
         app: credit-scoring
     spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
       containers:
       - name: api
-        image: credit-api-onnx:latest
+        image: ghcr.io/arolga-noo/credit-scoring-api:IMAGE_TAG
+        imagePullPolicy: IfNotPresent
         ports:
         - containerPort: 8000
+        envFrom:
+        - configMapRef:
+            name: credit-scoring-config
+        - secretRef:
+            name: credit-scoring-secret
         resources:
           requests:
             memory: "512Mi"
@@ -31,6 +41,9 @@ spec:
           limits:
             memory: "1Gi"
             cpu: "500m"
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: false
         livenessProbe:
           httpGet:
             path: /
