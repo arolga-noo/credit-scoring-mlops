@@ -6,6 +6,7 @@ import numpy as np
 from sklearn.preprocessing import StandardScaler, OneHotEncoder
 from sklearn.compose import ColumnTransformer
 import os
+from src.models.architecture import SimpleNN
 
 # Загрузка данных
 print("Загрузка данных...")
@@ -57,24 +58,6 @@ X_test_tensor = torch.FloatTensor(
     X_test_prep.toarray() if hasattr(X_test_prep, "toarray") else X_test_prep
 )
 y_test_tensor = torch.FloatTensor(y_test).unsqueeze(1)
-
-
-# Архитектура NN
-class SimpleNN(nn.Module):
-    def __init__(self, input_size):
-        super(SimpleNN, self).__init__()
-        self.fc1 = nn.Linear(input_size, 64)
-        self.relu = nn.ReLU()
-        self.fc2 = nn.Linear(64, 32)
-        self.fc3 = nn.Linear(32, 1)
-        self.sigmoid = nn.Sigmoid()
-
-    def forward(self, x):
-        x = self.relu(self.fc1(x))
-        x = self.relu(self.fc2(x))
-        x = self.sigmoid(self.fc3(x))
-        return x
-
 
 model = SimpleNN(X_train_tensor.shape[1])
 
