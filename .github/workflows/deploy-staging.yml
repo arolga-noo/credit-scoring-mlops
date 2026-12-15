@@ -6,15 +6,46 @@ on:
     types: [completed]
     branches: [ "main" ]
 
+permissions:
+  contents: read
+  packages: write
+
 jobs:
   deploy:
     if: ${{ github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
+    environment:
+      name: staging
     steps:
-    - uses: actions/checkout@v3
-    
-    - name: Simulate Deploy to Staging
+    - uses: actions/checkout@v4
+
+    - name: Set up kubectl
+      uses: azure/setup-kubectl@v4
+
+    - name: Configure kubeconfig
+      if: ${{ secrets.KUBECONFIG_STAGING != '' }}
       run: |
-        echo "Деплой в staging"
-        echo "kubectl apply -f k8s/"
-        echo "Деплой завершен успешно!"
+        mkdir -p ~/.kube
+        echo "${{ secrets.KUBECONFIG_STAGING }}" | base64 -d > ~/.kube/config
+        chmod 600 ~/.kube/config
+
+    - name: Deploy to staging
+      if: ${{ secrets.KUBECONFIG_STAGING != '' }}
+      run: |
+        TAG="${{ github.event.workflow_run.head_sha }}"
+        sed -i "s|IMAGE_TAG|${TAG}|g" k8s/deployment.yaml
+        kubectl apply -f k8s/
+        kubectl rollout status deployment/credit-scoring-api --timeout=120s
+
+    - name: Smoke test (metrics)
+      if: ${{ secrets.KUBECONFIG_STAGING != '' }}
+      run: |
+        kubectl port-forward svc/credit-scoring-service 8000:80 &
+        sleep 5
+        curl -fsS http://localhost:8000/metrics | head -n 5
+
+    - name: Notify (simulation fallback)
+      if: ${{ secrets.KUBECONFIG_STAGING == '' }}
+      run: |
+        echo "KUBECONFIG_STAGING not configured — deploy simulated."
+        echo "Would apply k8s/ with image tag ${{ github.event.workflow_run.head_sha }}"
