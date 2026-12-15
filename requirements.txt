@@ -1,8 +1,6 @@
 pandas
 numpy
 scikit-learn
-torch
-onnx
 onnxruntime
 fastapi
 uvicorn
@@ -10,4 +8,3 @@ pydantic
 httpx2
 prometheus-fastapi-instrumentator
 pandera
-onnxscript
