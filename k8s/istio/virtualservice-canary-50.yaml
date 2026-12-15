@@ -1,0 +1,17 @@
+apiVersion: networking.istio.io/v1beta1
+kind: VirtualService
+metadata:
+  name: credit-scoring
+spec:
+  hosts:
+    - credit-scoring-service
+  http:
+    - route:
+        - destination:
+            host: credit-scoring-service
+            subset: stable
+          weight: 50
+        - destination:
+            host: credit-scoring-service
+            subset: canary
+          weight: 50

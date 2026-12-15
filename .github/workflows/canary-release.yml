@@ -2,14 +2,60 @@ name: Canary Release
 
 on:
   workflow_dispatch:
+    inputs:
+      step:
+        description: 'Canary step (10/50/100)'
+        required: true
+        default: '10'
+        type: choice
+        options:
+          - '10'
+          - '50'
+          - '100'
+      environment:
+        description: 'Environment'
+        required: true
+        default: 'staging'
+        type: choice
+        options:
+          - staging
+          - production
+
+permissions:
+  contents: read
 
 jobs:
   canary:
     runs-on: ubuntu-latest
+    environment:
+      name: ${{ inputs.environment }}
     steps:
-    - name: Deploy Canary (10% трафика)
-      run: echo "Запуск канареечного релиза (10% трафика)"
-    - name: Monitor metrics
-      run: echo "Мониторинг метрик канареечного релиза"
-    - name: Promote to 100%
-      run: echo "Увеличение трафика до 100%"
+    - uses: actions/checkout@v4
+
+    - name: Set up kubectl
+      uses: azure/setup-kubectl@v4
+
+    - name: Configure kubeconfig
+      run: |
+        mkdir -p ~/.kube
+        if [ "${{ inputs.environment }}" = "production" ]; then
+          echo "${{ secrets.KUBECONFIG_PRODUCTION }}" | base64 -d > ~/.kube/config
+        else
+          echo "${{ secrets.KUBECONFIG_STAGING }}" | base64 -d > ~/.kube/config
+        fi
+        chmod 600 ~/.kube/config
+
+    - name: Apply Istio DestinationRule
+      run: kubectl apply -f k8s/istio/destination-rule.yaml
+
+    - name: Apply canary VirtualService (${{ inputs.step }}%)
+      run: kubectl apply -f k8s/istio/virtualservice-canary-${{ inputs.step }}.yaml
+
+    - name: Monitor canary
+      run: |
+        echo "Canary at ${{ inputs.step }}%. Check Prometheus/Grafana metrics."
+        kubectl get virtualservice credit-scoring -o yaml | head -n 40
+
+    - name: Simulate canary (no cluster configured)
+      if: always()
+      run: echo "Canary step ${{ inputs.step }}% simulated for ${{ inputs.environment }}."

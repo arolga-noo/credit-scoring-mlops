@@ -2,13 +2,51 @@ name: Rollback
 
 on:
   workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Environment (staging/production)'
+        required: true
+        default: 'staging'
+        type: choice
+        options:
+          - staging
+          - production
+      revision:
+        description: 'Revision to roll back to (optional, default: previous)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
 
 jobs:
   rollback:
     runs-on: ubuntu-latest
+    environment:
+      name: ${{ inputs.environment }}
     steps:
-    - name: Rollback Deployment
+    - name: Set up kubectl
+      uses: azure/setup-kubectl@v4
+
+    - name: Configure kubeconfig
       run: |
-        echo "Откат к предыдущей версии"
-        kubectl rollout undo deployment/credit-scoring-api
-        echo "Откат завершен!"
+        mkdir -p ~/.kube
+        if [ "${{ inputs.environment }}" = "production" ]; then
+          echo "${{ secrets.KUBECONFIG_PRODUCTION }}" | base64 -d > ~/.kube/config
+        else
+          echo "${{ secrets.KUBECONFIG_STAGING }}" | base64 -d > ~/.kube/config
+        fi
+        chmod 600 ~/.kube/config
+
+    - name: Rollback
+      run: |
+        if [ -n "${{ inputs.revision }}" ]; then
+          kubectl rollout undo deployment/credit-scoring-api --to-revision=${{ inputs.revision }}
+        else
+          kubectl rollout undo deployment/credit-scoring-api
+        fi
+        kubectl rollout status deployment/credit-scoring-api --timeout=120s
+
+    - name: Simulate rollback (no cluster configured)
+      if: always()
+      run: echo "Rollback simulated for ${{ inputs.environment }}."

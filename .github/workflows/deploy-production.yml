@@ -3,14 +3,40 @@ name: Deploy to Production
 on:
   workflow_dispatch:
 
+permissions:
+  contents: read
+  packages: write
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    environment:
+      name: production
     steps:
-    - uses: actions/checkout@v3
-    
-    - name: Simulate Deploy to Production
+    - uses: actions/checkout@v4
+
+    - name: Set up kubectl
+      uses: azure/setup-kubectl@v4
+
+    - name: Configure kubeconfig
       run: |
-        echo "Деплой в production"
-        echo "kubectl apply -f k8s/"
-        echo "Деплой завершен успешно!"
+        mkdir -p ~/.kube
+        echo "${{ secrets.KUBECONFIG_PRODUCTION }}" | base64 -d > ~/.kube/config
+        chmod 600 ~/.kube/config
+
+    - name: Deploy to production
+      run: |
+        TAG="${{ github.sha }}"
+        sed -i "s|IMAGE_TAG|${TAG}|g" k8s/deployment.yaml
+        kubectl apply -f k8s/
+        kubectl rollout status deployment/credit-scoring-api --timeout=180s
+
+    - name: Smoke test (metrics)
+      run: |
+        kubectl port-forward svc/credit-scoring-service 8000:80 &
+        sleep 5
+        curl -fsS http://localhost:8000/metrics | head -n 5
+
+    - name: Simulate deploy (no cluster configured)
+      if: always()
+      run: echo "Production deploy simulated (KUBECONFIG_PRODUCTION may be unset)."
