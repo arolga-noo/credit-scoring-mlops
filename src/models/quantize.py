@@ -49,7 +49,9 @@ X_dense = X_prep.toarray() if hasattr(X_prep, "toarray") else X_prep
 X_test_np = np.asarray(X_dense, dtype=np.float32)
 
 session_orig = ort.InferenceSession(input_model)
-orig_out = session_orig.run(None, {session_orig.get_inputs()[0].name: X_test_np})[0].ravel()
+orig_out = session_orig.run(None, {session_orig.get_inputs()[0].name: X_test_np})[
+    0
+].ravel()
 auc_orig = roc_auc_score(y_test, orig_out)
 
 quant_out = session.run(None, {input_name: X_test_np})[0].ravel()
