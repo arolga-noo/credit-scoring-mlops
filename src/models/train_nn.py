@@ -9,6 +9,8 @@ import os
 from src.models.architecture import SimpleNN
 from src.data.validation import validate_data
 from src.features.build_features import build_features
+import joblib
+from sklearn.metrics import accuracy_score, roc_auc_score
 
 # Загрузка данных
 print("Загрузка данных")
@@ -81,6 +83,13 @@ for epoch in range(epochs):
     optimizer.step()
     print(f"Epoch {epoch+1}/{epochs}, Loss: {loss.item():.4f}")
 
+model.eval()
+with torch.no_grad():
+    torch_probs = model(X_test_tensor).numpy().ravel()
+torch_auc = roc_auc_score(y_test, torch_probs)
+torch_acc = accuracy_score(y_test, (torch_probs >= 0.5).astype(int))
+print(f"[PyTorch] AUC={torch_auc:.4f}, Accuracy={torch_acc:.4f}")
+
 # Сохранение
 os.makedirs("models", exist_ok=True)
 torch.save(model.state_dict(), "models/nn_model.pth")
@@ -88,6 +97,8 @@ torch.save(model.state_dict(), "models/nn_model.pth")
 # Экспорт в ONNX
 dummy_input = torch.randn(1, X_train_tensor.shape[1])
 onnx_path = "models/nn_model.onnx"
+joblib.dump(preprocessor, "models/preprocessor.pkl")
+model.eval()
 torch.onnx.export(
     model,
     dummy_input,
