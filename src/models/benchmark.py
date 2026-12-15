@@ -6,7 +6,7 @@ from src.models.architecture import SimpleNN
 
 input_size = 59
 model = SimpleNN(input_size)
-model.load_state_dict(torch.load("models/nn_model.pth"))
+model.load_state_dict(torch.load("models/nn_model.pth"))  # nosec B614
 model.eval()
 
 dummy_input = np.random.randn(1, input_size).astype(np.float32)

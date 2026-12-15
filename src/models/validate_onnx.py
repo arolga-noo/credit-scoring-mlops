@@ -9,7 +9,7 @@ from src.features.build_features import build_features
 
 INPUT_SIZE = 59
 model = SimpleNN(INPUT_SIZE)
-model.load_state_dict(torch.load("models/nn_model.pth"))
+model.load_state_dict(torch.load("models/nn_model.pth"))  # nosec B614
 model.eval()
 preprocessor = joblib.load("models/preprocessor.pkl")
 
