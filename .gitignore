@@ -24,3 +24,8 @@ data/raw/*.csv
 # IDE
 .idea/
 .vscode/
+# Terraform
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+.terraform.lock.hcl
