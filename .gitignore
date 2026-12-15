@@ -1,31 +1,19 @@
-# Python
-__pycache__/
-*.py[cod]
-*.pyo
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
-
-# Virtual environments
+.git/
+.gitignore
 .venv/
 venv/
 env/
-
-# Secrets / local config
-.env
-*.tfvars
-!*.tfvars.example
-backend.hcl
-
-# Data (крупные CSV; версионируются через DVC)
-data/processed/*.csv
-data/raw/*.csv
-
-# IDE
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
 .idea/
 .vscode/
-# Terraform
-**/.terraform/*
-*.tfstate
-*.tfstate.*
-.terraform.lock.hcl
+data/
+tests/
+docs/
+infrastructure/
+monitoring/
+docker-compose.yml
+*.md
