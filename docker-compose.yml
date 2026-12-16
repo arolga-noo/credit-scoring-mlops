@@ -69,4 +69,9 @@ services:
     depends_on:
       - prometheus
       - loki
+      
+  pushgateway:
+    image: prom/pushgateway:latest
+    ports:
+      - "9091:9091"
   

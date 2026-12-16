@@ -39,6 +39,15 @@
       "targets": [
         {"expr": "{container=\"credit-scoring-mlops-api-1\"}"}
       ]
+    },
+    {
+      "id": 5,
+      "title": "Data Drift Share",
+      "type": "stat",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 16},
+      "targets": [
+        {"expr": "data_drift_share", "legendFormat": "drift share"}
+      ]
     }
   ]
 }
