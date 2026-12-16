@@ -18,3 +18,4 @@ k8s/
 monitoring/
 docker-compose.yml
 *.md
+airflow/

@@ -13,3 +13,6 @@ __pycache__/
 data/
 tests/
 infrastructure/
+airflow/logs/
+airflow/plugins/
+monitoring/reports/
