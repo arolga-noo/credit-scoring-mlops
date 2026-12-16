@@ -80,7 +80,6 @@
 - **Airflow в docker-compose:** postgres-airflow, airflow-init, webserver (8081), scheduler.
 - **HPA:** `k8s/hpa.yaml` (2–10 реплик по CPU/memory).
 - **Redis-кеш:** сервис + кеширование в `app.py` (`cached: true` на повторном запросе).
-- **Гео-репликация:** не реализовано (опционально, без кластера — только документация).
 
 ## Запуск
 
