@@ -13,21 +13,25 @@
 - **Автоматизация:** Airflow (DAG переобучения), Redis-кеш.
 
 ## Архитектура
-┌─────────────┐ ┌──────────────┐ ┌─────────────┐
-│ Frontend │────▶│ FastAPI API │────▶│ ONNX model │
-│ (Streamlit)│ │ /predict │ │ (nn_model) │
-└─────────────┘ └──────┬───────┘ └─────────────┘
-│
-┌──────▼───────┐
-│ Redis cache │
-└──────────────┘
+```mermaid
+flowchart LR
+    FE[Frontend Streamlit] --> API[FastAPI /predict]
+    API --> ONNX[ONNX model]
+    API --> REDIS[(Redis cache)]
 
-Мониторинг: API /metrics ──▶ Prometheus ──▶ Grafana
-Логи: stdout ──▶ Promtail ──▶ Loki ──▶ Grafana
-Алерты: Prometheus rules ──▶ Alertmanager
-Дрифт: Evidently ──▶ Pushgateway ──▶ Prometheus ──▶ Grafana
-Переобучение: Airflow DAG ──▶ train_nn.py ──▶ validate ──▶ (деплой)
+    API -->|/metrics| PROM[Prometheus]
+    PROM --> GRAF[Grafana]
+    API -->|stdout| PROMPT[Promtail]
+    PROMPT --> LOKI[Loki]
+    LOKI --> GRAF
+    PROM -->|alerts| AM[Alertmanager]
 
+    EVID[Evidently] --> PG[Pushgateway]
+    PG --> PROM
+
+    AIRF[Airflow DAG] --> TRAIN[train_nn.py]
+    TRAIN --> VALID[validate]
+```
 
 ## Этапы
 
@@ -120,14 +124,14 @@ terraform validate
 ```
 
 ## Переменные окружения (API)
-MODEL_PATH - путь к ONNX-модели (по умолчанию models/nn_model.onnx).
+- MODEL_PATH - путь к ONNX-модели (по умолчанию models/nn_model.onnx).
 
-REDIS_HOST / REDIS_PORT - адрес Redis (по умолчанию redis / 6379).
+- REDIS_HOST / REDIS_PORT - адрес Redis (по умолчанию redis / 6379).
 
-CACHE_TTL - TTL кеша в секундах (по умолчанию 300).
+- CACHE_TTL - TTL кеша в секундах (по умолчанию 300).
 
 ## Структура репозитория
-
+```
 ├── src/
 │   ├── api/app.py          # FastAPI + Redis + A/B
 │   ├── models/             # architecture, train, validate, benchmark, quantize, load_test
@@ -145,4 +149,4 @@ CACHE_TTL - TTL кеша в секундах (по умолчанию 300).
 ├── .github/workflows/      # build-and-test, deploy-staging, deploy-production, canary-release, rollback
 ├── Dockerfile, Dockerfile.frontend, docker-compose.yml
 └── requirements.txt, requirements-train.txt
-
+```
