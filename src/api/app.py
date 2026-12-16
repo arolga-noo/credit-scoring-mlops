@@ -55,7 +55,9 @@ def predict(data: ClientData):
         prediction = int(probability >= 0.5)
 
         # Логируем вариант для анализа A/B (Loki)
-        print(f"AB variant={variant} user_id={data.user_id} probability={probability:.4f}")
+        print(
+            f"AB variant={variant} user_id={data.user_id} probability={probability:.4f}"
+        )
 
         return {
             "default_prediction": prediction,
