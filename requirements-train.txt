@@ -1,3 +1,5 @@
 torch
 onnx
 onnxscript
+evidently
+pandas<3
