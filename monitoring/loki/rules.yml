@@ -1,0 +1,11 @@
+groups:
+  - name: credit-scoring-logs
+    rules:
+      - alert: ErrorInLogs
+        expr: count_over_time({container="credit-scoring-mlops-api-1"} |= "ERROR" [5m]) > 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "ERROR in API logs"
+          description: "Found ERROR entries in API logs over the last 5m"

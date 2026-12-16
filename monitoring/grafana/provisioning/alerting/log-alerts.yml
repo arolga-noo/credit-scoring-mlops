@@ -1,0 +1,30 @@
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: credit-scoring-logs
+    folder: Credit Scoring
+    interval: 60s
+    rules:
+      - uid: error-in-logs
+        title: Error in API logs
+        condition: A
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: P8E80F9AEF21F6940
+            model:
+              expr: count_over_time({container="credit-scoring-mlops-api-1"} |= "ERROR" [5m])
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: A
+        for: 1m
+        noDataState: OK
+        execErrState: Alerting
+        annotations:
+          summary: "ERROR in API logs"
+          description: "Found ERROR entries in API logs over the last 5m"
+        labels:
+          severity: warning

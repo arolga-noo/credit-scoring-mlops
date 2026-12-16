@@ -12,8 +12,4 @@ __pycache__/
 .vscode/
 data/
 tests/
-docs/
 infrastructure/
-monitoring/
-docker-compose.yml
-*.md
